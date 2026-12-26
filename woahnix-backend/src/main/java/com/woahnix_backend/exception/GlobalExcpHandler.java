@@ -56,4 +56,16 @@ public class GlobalExcpHandler {
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ErrorResponse> invalidCredentials(
+            InvalidCredentialsException ex){
+        ErrorResponse response = new ErrorResponse(
+                401,
+                ex.getMessage()
+        );
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(response);
+    }
 }

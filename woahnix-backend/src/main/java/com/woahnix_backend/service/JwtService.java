@@ -1,5 +1,6 @@
 package com.woahnix_backend.service;
 
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -41,5 +42,14 @@ public class JwtService {
                 .parseSignedClaims(token)
                 .getPayload()
                 .getSubject();
+    }
+
+    public boolean isTokenValid(String token){
+        try {
+            extractUserId(token);
+            return true;
+        }catch(JwtException | IllegalArgumentException ex){
+            return false;
+        }
     }
 }

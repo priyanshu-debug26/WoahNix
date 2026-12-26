@@ -1,6 +1,8 @@
 package com.woahnix_backend.service;
 
+import com.woahnix_backend.dto.LoginRequestDTO;
 import com.woahnix_backend.exception.EmailAlreadyExist;
+import com.woahnix_backend.exception.InvalidCredentialsException;
 import com.woahnix_backend.exception.UserNameAlreadyExistExcep;
 import com.woahnix_backend.model.User;
 import com.woahnix_backend.repository.UserRepository;
@@ -37,5 +39,16 @@ public class UserService {
         );
 
         return userRepository.save(user);
+    }
+
+    public User login(LoginRequestDTO dto){
+        User user = userRepository.findByEmail(dto.email())
+                .orElseThrow(() -> new InvalidCredentialsException("Invalid email or password"));
+
+        if(!passwordEncoder.matches(dto.password(), user.getPassword())){
+            throw new InvalidCredentialsException("Invalid Email or Password");
+        }
+
+        return user;
     }
 }

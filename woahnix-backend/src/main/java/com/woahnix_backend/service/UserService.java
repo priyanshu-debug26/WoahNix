@@ -1,13 +1,18 @@
 package com.woahnix_backend.service;
 
 import com.woahnix_backend.dto.LoginRequestDTO;
+import com.woahnix_backend.dto.UserResponseDTO;
 import com.woahnix_backend.exception.EmailAlreadyExist;
 import com.woahnix_backend.exception.InvalidCredentialsException;
 import com.woahnix_backend.exception.UserNameAlreadyExistExcep;
 import com.woahnix_backend.model.User;
 import com.woahnix_backend.repository.UserRepository;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AccountStatusUserDetailsChecker;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.GetMapping;
 
 @Service
 public class UserService {
@@ -50,5 +55,10 @@ public class UserService {
         }
 
         return user;
+    }
+
+    public User getUserById(String id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new InvalidCredentialsException("User not found"));
     }
 }

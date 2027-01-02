@@ -10,10 +10,8 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -57,7 +55,7 @@ public class AuthController {
                 .secure(false)
                 .path("/")
                 .sameSite("Lax")
-                .maxAge(3600)
+                .maxAge(604800)
                 .build();
 
         UserResponseDTO response = new UserResponseDTO();
@@ -80,8 +78,21 @@ public class AuthController {
                 .sameSite("Lax")
                 .build();
 
-        return ResponseEntity.ok()
+        return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, expired.toString())
                 .build();
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<UserResponseDTO> getMe(Authentication authentication){
+        String accountId = authentication.getName();
+
+        User user = userService.getUserById(accountId);
+
+        UserResponseDTO dto = new UserResponseDTO();
+        dto.setId(user.getId());
+        dto.setUsername(user.getUsername());
+        dto.setEmail(user.getEmail());
+        return ResponseEntity.ok(dto);
     }
 }
